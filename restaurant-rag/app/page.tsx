@@ -17,6 +17,14 @@ export default function Home() {
   const [loginInput, setLoginInput] = useState({ username: '', password: '' })
   const [showLogin, setShowLogin] = useState(false)
   const [answer, setAnswer] = useState("")
+  const [threadId] = useState(() => {
+    if (typeof window === 'undefined') return ''
+    const saved = localStorage.getItem('threadId')
+    if (saved) return saved
+    const fresh = crypto.randomUUID()
+    localStorage.setItem('threadId', fresh)
+    return fresh
+  })
 
   useEffect(() => {
     fetch('http://localhost:8000/menus')
@@ -44,7 +52,7 @@ export default function Home() {
     const res = await fetch('http://localhost:8000/agent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question })
+    body: JSON.stringify({ question, thread_id: threadId })
   })
 
     const reader = res.body?.getReader()

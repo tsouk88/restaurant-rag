@@ -36,7 +36,7 @@ async def getMenus(state:State):
     import chromadb
     client = chromadb.PersistentClient(path="./chroma_db")
     collections = client.list_collections()
-    menus = [c.name for c in collections]
+    menus = [c.name for c in collections if c.name != "langchain" and c.count() > 0]
     return {"menus": menus}
 
 async def search_menu(state:State):
@@ -45,8 +45,11 @@ async def search_menu(state:State):
         persist_directory="./chroma_db",
         embedding_function=embedding_model
         )
-    results = results_vectorstore.similarity_search(state["question"], k=2)
-    context = "\n".join([doc.page_content for doc in results])
+    results = results_vectorstore.similarity_search(state["question"], k=8)
+    context = "\n".join([
+        f"{doc.page_content} — {doc.metadata.get('price')} {doc.metadata.get('currency', 'EUR')}"
+        for doc in results
+    ])
     clean_name = state['current_menu'].replace('.html', '').replace('.pdf', '')
     return {"results": state["results"] + [f"Restaurant: {clean_name}\n{context}"]}
 

@@ -33,7 +33,9 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 class Question(BaseModel):
-    question: str   
+    question: str
+    thread_id: str
+      
 
 class MenuResponse(BaseModel):
     answer: str
@@ -75,7 +77,7 @@ async def handle_message(request: Request ,body:Question):
 @app.post("/upload")
 async def uploadFile(file:UploadFile ,credentials: HTTPAuthorizationCredentials = Depends(verify_token)):
     try:
-        contents = (await file.read()).decode('utf-8', errors='ignore')
+        contents = await file.read()
         os.makedirs("uploads", exist_ok=True)
         with open(f"uploads/{file.filename}", "wb") as f:
             f.write(contents)
@@ -135,7 +137,7 @@ async def user_login(username:str , password:str):
 
 @app.post("/agent")
 async def agent_use(question: Question):
-    config = {"configurable": {"thread_id": question.question[:20]}}
+    config = {"configurable": {"thread_id": question.thread_id}}
     agent = agent_app.astream_events({
         "question": question.question,
         "menus": [],

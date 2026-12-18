@@ -1,0 +1,77 @@
+# Eval ανάκτησης — pasas.pdf_perdish (147 πιάτα)
+#
+# 
+# expect: τα πιάτα που ΠΡΕΠΕΙ να επιστραφούν. Κενή λίστα = σωστή απάντηση είναι "κανένα".
+# Μέτρηση: πόσα από τα expect εμφανίζονται στα πρώτα k.
+
+# ── Συγκεκριμένο πιάτο ────────────────────────────────────────────
+- query: "χταπόδι"
+  expect: ["Boiled octopus", "Sundried octopus"]
+
+- query: "γαρίδες"
+  expect: ["Fried shrimps", "Grilled shrimps*", "Shrimps in tomato sauce"]
+  
+- query: "μύδια"
+  expect: ["Steamed mussels*", "Mustard mussels*"]
+
+- query: "σαρδέλες"
+  expect: ["Grilled sardines", "\"Married\" sardines"]
+
+- query: "σαλιγκάρια"
+  expect: ["Chian snail stew", "Chian snails with garlic"]
+
+- query: "τζατζίκι"
+  expect: ["Tzatziki"]
+
+- query: "αστακός"
+  expect: ["Lobster (kilo)"]
+
+# ── Κατηγορία / ομάδα ─────────────────────────────────────────────
+- query: "τι σαλάτες έχετε"
+  expect: ["«Passa's» salad", "Chian salad", "Chian rusk salad", "Tomato & Cucumber salad",
+           "Choriatiki greek salad", "Cabbage and carrot salad", "Mixed salad", "Boiled greens salad"]
+
+- query: "κροκέτες"
+  expect: ["Cheese croquettes", "Green croquettes", "Potato croquettes", "Cod fish croquettes*"]
+
+- query: "τυριά"
+  expect: ["Feta cheese", "Grilled mastelo cheese", "Kopanisti cream cheese",
+           "Lagadousiko grilled cheese", "Spicy cream cheese"]
+  
+
+- query: "κρεατικά στη σχάρα"
+  expect: ["Grilled bacon", "Grilled burger", "Grilled cuttlets", "Grilled pork souvlaki",
+           "Grilled sausage", "Grilled veal steak"]
+
+# ── Κύρια ονόματα / τοπικά ────────────────────────────────────────
+- query: "χιώτικη μπίρα"
+  expect: ["Chios (fresh)", "Chios BBQ 330ml", "Chios IPA 330ml", "Chios black (smoked) 330ml"]
+
+- query: "χιώτικο ούζο"
+  expect: ["Apalarina 200ml", "Kakitsis 200ml", "Psichis 200ml", "Stefos 200ml",
+           "Stoupaki 200ml", "Tetteri 200ml" , "Chian ouzo 46% 200ml", "Chian ouzo 500ml", "Chian ouzo 700ml", "Glass of Ouzo"]
+
+- query: "ρετσίνα"
+  expect: ["Retsina Georgiadi", "Retsina Malamatina", "Retsina Vasiliki"]
+
+- query: "μαστίχα"
+  expect: ["Mastiha water 330ml" , "Mast 330ml" , "Chiottissa 200ml"]
+
+- query: "χιώτικο κόκκινο κρασί"
+  expect: ["Chiotiko (Ariousios) (natural)", "Chios Vita (Ariousios)",
+           "Ariousios Afstiros (Ariousios)", "Ariousios Glikazon (Ariousios)"]
+
+- query: "νερό"
+  expect: ["Water 0.5lt", "Water 1.5lt"]
+
+# ── Σωστή απάντηση: ΚΑΝΕΝΑ ────────────────────────────────────────
+# Το μενού δεν έχει ούτε γλυκά ούτε καφέ — καμία κατηγορία γι' αυτά.
+
+- query: "παγωτό"
+  expect: []
+
+- query: "καφές"
+  expect: []
+
+- query: "σούσι"
+  expect: []
