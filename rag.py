@@ -13,7 +13,7 @@ import os
 import json
 load_dotenv()
 
-POPPLER_PATH = r"C:/Users/tsouk/Downloads/Release-26.02.0-0/poppler-26.02.0/Library/bin"
+POPPLER_PATH = r"C:/Users/tsouk/Desktop/python-practice/Library/bin"
 
 
 class Dish(BaseModel):

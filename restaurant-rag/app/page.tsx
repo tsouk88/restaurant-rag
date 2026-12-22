@@ -7,10 +7,17 @@ type Message = {
   content: string
 }
 
+// Same values as in the search_menus tool of menu_mcp.py: lowercase, without accents.
+const AREAS = ['χωρα', 'λαγκαδα', 'μεστα']
+const TYPES = ['ταβερνα', 'ψαροταβερνα', 'σουβλακι', 'ψητα', 'παστα', 'πιτσα']
+
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('')
   const [uploadStatus, setUploadStatus] = useState('')
+  const [restaurantName, setRestaurantName] = useState('')
+  const [area, setArea] = useState('')
+  const [types, setTypes] = useState<string[]>([])
   const [menus, setMenus] = useState<string[]>([])
   const [token, setToken] = useState('')
   const [isLoggedIn, setIsLoggedIn] = useState(false)
@@ -35,13 +42,25 @@ export default function Home() {
   const Upload = async (file: File) => {
     const formData = new FormData()
     formData.append('file', file)
+    formData.append('name', restaurantName.trim())
+    formData.append('area', area)
+    formData.append('type', types.join(','))
     setUploadStatus('Uploading...')
     const res = await fetch('http://localhost:8000/upload', {
       headers: { 'Authorization': `Bearer ${token}` },
       method: 'POST',
       body: formData
     })
+    // The API answers 200 with an "error" field when processing the menu fails.
+    const result = await res.json().catch(() => ({}))
+    if (!res.ok || result.error) {
+      setUploadStatus(`Upload failed: ${result.error || `status ${res.status}`}`)
+      return
+    }
     setUploadStatus('Menu uploaded!')
+    setRestaurantName('')
+    setArea('')
+    setTypes([])
     const res2 = await fetch('http://localhost:8000/menus')
     const data = await res2.json()
     setMenus(data.menus || [])
@@ -114,7 +133,12 @@ export default function Home() {
         accept=".pdf"
         id="fileInput"
         className="hidden"
-        onChange={(e) => e.target.files && Upload(e.target.files[0])}
+        onChange={(e) => {
+          const file = e.target.files?.[0]
+          // Clear it, so the same file can be picked again after a failure.
+          e.target.value = ''
+          if (file) Upload(file).catch(() => setUploadStatus('Upload failed: no answer from the API'))
+        }}
       />
 
       {menus.map((m, i) => (
@@ -133,12 +157,42 @@ export default function Home() {
       ))}
 
       {isLoggedIn ? (
-        <button
-          className="px-4 py-2 bg-[#112240] border border-[#1a3a5c] rounded-lg"
-          onClick={() => document.getElementById('fileInput')?.click()}
-        >
-          📄 Upload Menu
-        </button>
+        <div className="flex flex-col gap-3 p-4 my-4 max-w-3xl bg-[#112240] rounded-lg">
+          <input
+            className="p-2 rounded-lg bg-[#1a3a5c]"
+            placeholder="Restaurant name"
+            value={restaurantName}
+            onChange={(e) => setRestaurantName(e.target.value)}
+          />
+          <select
+            className="p-2 rounded-lg bg-[#1a3a5c]"
+            aria-label="Area"
+            value={area}
+            onChange={(e) => setArea(e.target.value)}
+          >
+            <option value="">Area...</option>
+            {AREAS.map(a => <option key={a} value={a}>{a}</option>)}
+          </select>
+          <div className="flex flex-wrap gap-4">
+            {TYPES.map(t => (
+              <label key={t} className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  checked={types.includes(t)}
+                  onChange={() => setTypes(prev => prev.includes(t) ? prev.filter(x => x !== t) : [...prev, t])}
+                />
+                {t}
+              </label>
+            ))}
+          </div>
+          <button
+            className="px-4 py-2 bg-[#1a3a5c] rounded-lg disabled:opacity-50"
+            disabled={!restaurantName.trim() || !area || types.length === 0 || uploadStatus === 'Uploading...'}
+            onClick={() => document.getElementById('fileInput')?.click()}
+          >
+            📄 Upload Menu
+          </button>
+        </div>
       ) : (
         <button
           className="px-4 py-2 bg-[#112240] border border-[#1a3a5c] rounded-lg"

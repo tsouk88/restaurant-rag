@@ -27,6 +27,13 @@ User question
  search_menu × N  →  results (LLM grounds answer in retrieved context only)
 ```
 
+## MCP server
+
+`menu_mcp.py` exposes the menus as one read-only MCP tool, `search_menus(question, area, type)`, over streamable HTTP. It returns dishes with restaurant, area and price, not a written answer, so the calling agent decides what to say. My [guest reply assistant for holiday rentals](https://github.com/tsouk88/short-stay-guest-helper) uses it for food questions.
+
+- The restaurant's name, area and type are filled in when the menu is uploaded, and stored in the metadata of its collection. The tool filters by them before it searches. A collection without them is skipped.
+- `Dockerfile.mcp` builds an image with only the MCP server, without the FastAPI app.
+
 ## Features
 
 - **Multi-restaurant retrieval**: one chat interface, many independent menu knowledge bases
@@ -50,6 +57,8 @@ main.py              FastAPI app, routes, rate limiting
 agent.py             LangGraph fan-out RAG pipeline
 auth.py              JWT authentication
 rag.py               PDF/HTML ingestion + ChromaDB indexing
+menu_mcp.py          MCP server with the search_menus tool
+Dockerfile.mcp       image for the MCP server only
 restaurant-rag/       Next.js frontend
 data/                Raw menu files (PDF/HTML) — not committed
 uploads/             User-uploaded menus — not committed
@@ -69,9 +78,14 @@ uvicorn main:app --reload
 cd restaurant-rag
 npm install
 npm run dev
+
+# MCP server, on http://127.0.0.1:8100/mcp
+python menu_mcp.py
 ```
 
-Requires a `.env` file (not committed) with `GEMINI_KEY` and any auth-related secrets.
+Requires a `.env` file (not committed) with `GEMINI_KEY`, `SECRET_KEY`, `ADMIN_USERNAME` and `ADMIN_PASSWORD`. PDF menus also need [Poppler](https://poppler.freedesktop.org/): set `POPPLER_PATH` in `rag.py` to its `bin` folder.
+
+To load a menu, open http://localhost:3000, log in as admin, fill in the restaurant's name, area and type, and upload the PDF.
 
 ## Status
 

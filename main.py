@@ -5,7 +5,7 @@ import os
 from langchain_google_genai import ChatGoogleGenerativeAI , GoogleGenerativeAIEmbeddings
 from langchain_chroma import Chroma
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi import UploadFile
+from fastapi import UploadFile , Form
 from fastapi import HTTPException
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -15,6 +15,7 @@ from fastapi import Depends , Request
 from fastapi.responses import StreamingResponse
 from rag import process_menu , extract_menu
 import json
+import chromadb
 from auth import create_token, verify_token, security
 from agent import app as agent_app
 
@@ -75,13 +76,16 @@ async def handle_message(request: Request ,body:Question):
     return response
 
 @app.post("/upload")
-async def uploadFile(file:UploadFile ,credentials: HTTPAuthorizationCredentials = Depends(verify_token)):
+async def uploadFile(file:UploadFile , name: str= Form() , area: str=Form() , type: str=Form() , credentials: HTTPAuthorizationCredentials = Depends(verify_token)):
     try:
         contents = await file.read()
         os.makedirs("uploads", exist_ok=True)
         with open(f"uploads/{file.filename}", "wb") as f:
             f.write(contents)
         vectorstore = process_menu(f"uploads/{file.filename}", file.filename)
+        client= chromadb.PersistentClient(path="./chroma_db")
+        collection=client.get_collection(file.filename)
+        collection.modify(metadata= { "name" : name , "area":area , "type": type})
         return {"message": f"Menu {file.filename} uploaded successfully"}
     except Exception as e:
         print(f"Error: {e}")

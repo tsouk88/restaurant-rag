@@ -1,0 +1,15 @@
+# Only the MCP menu server (menu_mcp.py), not the FastAPI app.
+FROM python:3.14-slim
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1
+# Only what menu_mcp.py imports, same versions as the local venv.
+RUN pip install --no-cache-dir \
+    mcp==2.0.0 \
+    chromadb==1.5.9 \
+    langchain-chroma==1.1.0 \
+    langchain-google-genai==4.2.3 \
+    python-dotenv==1.2.2
+COPY menu_mcp.py ./
+# chroma_db is not copied: docker-compose mounts it, so it stays out of the image.
+# The restaurant tags (name, area, type) live in its collection metadata.
+CMD ["python", "menu_mcp.py"]
