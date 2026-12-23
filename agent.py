@@ -47,7 +47,7 @@ async def search_menu(state:State):
         )
     results = results_vectorstore.similarity_search(state["question"], k=8)
     context = "\n".join([
-        f"{doc.page_content} — {doc.metadata.get('price')} {doc.metadata.get('currency', 'EUR')}"
+        f"{doc.metadata.get('original') or doc.page_content} — {doc.metadata.get('price')} {doc.metadata.get('currency', 'EUR')}"
         for doc in results
     ])
     clean_name = state['current_menu'].replace('.html', '').replace('.pdf', '')

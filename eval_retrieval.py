@@ -33,7 +33,7 @@ for q in questions:
     expected = q["expect"]
 
     hits = store.similarity_search_with_score(query, k=K)
-    returned = [doc.page_content for doc, _ in hits]
+    returned = [doc.metadata.get("original") or doc.page_content for doc, _ in hits]
     print(returned)
     scores = [score for _, score in hits]
 

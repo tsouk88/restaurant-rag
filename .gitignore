@@ -6,7 +6,7 @@ uploads/
 __pycache__/
 *.pyc
 # real restaurant menu, kept local only
-data/estia-radnor-menu.pdf
-estia-radnor-menu.pdf.json
+data/
+*.pdf.json
 # old per-dish experiment, replaced by rag.py
 rechunk.py

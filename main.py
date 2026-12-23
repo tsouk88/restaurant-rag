@@ -66,7 +66,7 @@ async def handle_message(request: Request ,body:Question):
         embedding_function=embedding_model
         )
     results = results_vectorstore.similarity_search(search_query, k=2)
-    context = "\n".join([f"[{doc.metadata.get('category', '')}] {doc.page_content}" for doc in results])
+    context = "\n".join([f"[{doc.metadata.get('category', '')}] {doc.metadata.get('original') or doc.page_content}" for doc in results])
     prompt = f"""Είσαι ένας φιλικός σερβιτόρος. Απάντα ΜΟΝΟ με βάση αυτές τις πληροφορίες από το μενού:
     {context}
     Ιστορικό συνομιλίας: {body.history}

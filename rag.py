@@ -19,8 +19,10 @@ POPPLER_PATH = r"C:/Users/tsouk/Desktop/python-practice/Library/bin"
 class Dish(BaseModel):
     name: str = Field(description="Το όνομα του πιάτου ή του ποτού")
     category: str = Field(description="Η κατηγορία του μενού στην οποία ανήκει, στα αγγλικά")
+    ingredients: str = Field(description="Τα υλικά του πιάτου , Προσοχη οταν δεν υπαρχουν μενει κενο . επισης αν υπαρχει σημανση για αλλεργιες σημειωνεται εδω" , default="") 
     price: float = Field(description="Η αριθμητική τιμή, όπως ακριβώς αναγράφεται στο μενού")
     currency: str = Field(description="Ο κωδικός ISO του νομίσματος του μενού, π.χ. EUR, USD, GBP")
+    translation: str = Field(description="Ολη η γραμμη του πιατου μονο στα ελληνικα, με τη μορφη 'κατηγορια - πιατο (υλικα)', π.χ. 'Κυρίως πιάτα - Λαβράκι στον φούρνο'. Αν δεν υπαρχουν υλικα, χωρις παρενθεση. Δεν προσθετεις υλικα που ξερεις απο αλλου" , default="")
 
 
 class Menu(BaseModel):
@@ -28,14 +30,21 @@ class Menu(BaseModel):
 
 
 EXTRACTION_RULES = (
-    "Επέστρεψε κάθε πιάτο ή ποτό του μενού ως ξεχωριστή εγγραφή, με όνομα, κατηγορία και τιμή. "
+    "Επέστρεψε κάθε πιάτο ή ποτό του μενού ως ξεχωριστή εγγραφή, με όνομα, κατηγορία, υλικά και τιμή. "
     "Οι κατηγορίες να είναι πάντα στα αγγλικά. "
+    "Στο translation γραφεις ολη τη γραμμη μονο στα ελληνικα, μαζι και την κατηγορια. "
     "Αν ένα προϊόν έχει παραλλαγές με διαφορετική τιμή, κάνε ξεχωριστή εγγραφή για την καθεμία "
     "και βάλε την παραλλαγή στο όνομα, π.χ. 'Espresso (double)'. "
     "Το νόμισμα βγαίνει από το σύμβολο του μενού και είναι το ίδιο για όλα τα προϊόντα· "
     "μην μετατρέψεις ποτέ τιμές, γράψε τον αριθμό όπως αναγράφεται. "
     "Μην επιστρέψεις επικεφαλίδες, ονόματα καταστημάτων ή σχόλια — μόνο προϊόντα με τιμή."
 )
+
+
+def dish_text(d: Dish) -> str:
+    if not d.ingredients:
+        return f"{d.category} - {d.name}"
+    return f"{d.category} - {d.name} ({d.ingredients})"
 
 
 def process_menu(pdf_path: str, collection_name: str):
@@ -90,8 +99,8 @@ def process_menu(pdf_path: str, collection_name: str):
 
     chunks = [
         Document(
-            page_content=f"{d.category} - {d.name}",
-            metadata={"category": d.category, "price": d.price, "currency": d.currency}
+            page_content=d.translation or dish_text(d),
+            metadata={"category": d.category, "price": d.price, "ingredients": d.ingredients, "original": dish_text(d), "currency": d.currency}
         )
         for d in dishes
     ]
