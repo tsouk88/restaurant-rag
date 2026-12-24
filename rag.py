@@ -20,7 +20,7 @@ class Dish(BaseModel):
     name: str = Field(description="Το όνομα του πιάτου ή του ποτού")
     category: str = Field(description="Η κατηγορία του μενού στην οποία ανήκει, στα αγγλικά")
     ingredients: str = Field(description="Τα υλικά του πιάτου , Προσοχη οταν δεν υπαρχουν μενει κενο . επισης αν υπαρχει σημανση για αλλεργιες σημειωνεται εδω" , default="") 
-    price: float = Field(description="Η αριθμητική τιμή, όπως ακριβώς αναγράφεται στο μενού")
+    price: float | None = Field(description="Η αριθμητική τιμή, όπως ακριβώς αναγράφεται στο μενού , αν δεν υπάρχει τιμή το αφήνεις κενό" , default=None)
     currency: str = Field(description="Ο κωδικός ISO του νομίσματος του μενού, π.χ. EUR, USD, GBP")
     translation: str = Field(description="Ολη η γραμμη του πιατου μονο στα ελληνικα, με τη μορφη 'κατηγορια - πιατο (υλικα)', π.χ. 'Κυρίως πιάτα - Λαβράκι στον φούρνο'. Αν δεν υπαρχουν υλικα, χωρις παρενθεση. Δεν προσθετεις υλικα που ξερεις απο αλλου" , default="")
 
@@ -37,7 +37,7 @@ EXTRACTION_RULES = (
     "και βάλε την παραλλαγή στο όνομα, π.χ. 'Espresso (double)'. "
     "Το νόμισμα βγαίνει από το σύμβολο του μενού και είναι το ίδιο για όλα τα προϊόντα· "
     "μην μετατρέψεις ποτέ τιμές, γράψε τον αριθμό όπως αναγράφεται. "
-    "Μην επιστρέψεις επικεφαλίδες, ονόματα καταστημάτων ή σχόλια — μόνο προϊόντα με τιμή."
+    "Μην επιστρέψεις επικεφαλίδες, ονόματα καταστημάτων ή σχόλια — μόνο προϊόντα με τιμή ή κενό αν η τιμή δεν αναγράφεται"
 )
 
 
@@ -48,7 +48,7 @@ def dish_text(d: Dish) -> str:
 
 
 def process_menu(pdf_path: str, collection_name: str):
-    llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", google_api_key=os.getenv("GEMINI_KEY"))
+    llm = ChatGoogleGenerativeAI(model="gemini-3.6-flash", google_api_key=os.getenv("GEMINI_KEY"))
     extractor = llm.with_structured_output(Menu)
     json_path = f"{collection_name}.json"
     embedding_model = GoogleGenerativeAIEmbeddings(
@@ -116,7 +116,7 @@ def process_menu(pdf_path: str, collection_name: str):
 
 
 def extract_menu(pdf_path: str) -> dict:
-    llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", google_api_key=os.getenv("GEMINI_KEY"))
+    llm = ChatGoogleGenerativeAI(model="gemini-3.6-flash", google_api_key=os.getenv("GEMINI_KEY"))
     parser = StrOutputParser()
     chain=llm|parser
     if pdf_path.endswith(".html"):

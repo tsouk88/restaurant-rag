@@ -21,7 +21,7 @@ class State(TypedDict):
     messages: Annotated[list[BaseMessage], add]
 
 llm = init_chat_model(
-    model="google_genai:gemini-2.5-flash",
+    model="google_genai:gemini-3.5-flash-lite",
     api_key=os.getenv("GEMINI_KEY"),
     temperature=0.7,
     max_retries=10
@@ -39,6 +39,12 @@ async def getMenus(state:State):
     menus = [c.name for c in collections if c.name != "langchain" and c.count() > 0]
     return {"menus": menus}
 
+def price_text(doc):
+    if not doc.metadata.get('price'):
+        return f"{doc.metadata.get('original') or doc.page_content} — Price not listed"
+    else:
+        return f"{doc.metadata.get('original') or doc.page_content} — {doc.metadata.get('price')} {doc.metadata.get('currency', 'EUR')}"
+
 async def search_menu(state:State):
     results_vectorstore = Chroma(
         collection_name=state["current_menu"],
@@ -47,7 +53,7 @@ async def search_menu(state:State):
         )
     results = results_vectorstore.similarity_search(state["question"], k=8)
     context = "\n".join([
-        f"{doc.metadata.get('original') or doc.page_content} — {doc.metadata.get('price')} {doc.metadata.get('currency', 'EUR')}"
+        price_text(doc)
         for doc in results
     ])
     clean_name = state['current_menu'].replace('.html', '').replace('.pdf', '')

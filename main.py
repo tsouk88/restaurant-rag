@@ -52,7 +52,7 @@ vectorstore = Chroma(
     embedding_function=embedding_model
 )
 
-llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", google_api_key=os.getenv("GEMINI_KEY"))
+llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", google_api_key=os.getenv("GEMINI_KEY"))
 structured_llm = llm.with_structured_output(MenuResponse)
 
 @app.post("/ask")
