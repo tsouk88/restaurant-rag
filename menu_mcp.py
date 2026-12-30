@@ -144,7 +144,7 @@ def list_restaurants(area:str | None = None)->list[dict]:
     return picked
 
 @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False))
-def add_dishes(restaurant: str, area: str, type: str, dishes: list[dict]) -> dict:
+def add_dishes(restaurant: str, area: str, type: str, dishes: list[dict]) -> dict[str, int]:
     """Add dishes that the host approved to the menu of a restaurant. Creates the restaurant if it has no menu yet."""
     collection=find_restaurant(restaurant , area)
     if collection is None:
