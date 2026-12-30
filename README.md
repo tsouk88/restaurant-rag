@@ -29,7 +29,13 @@ User question
 
 ## MCP server
 
-`menu_mcp.py` exposes the menus as one read-only MCP tool, `search_menus(question, area, type)`, over streamable HTTP. It returns dishes with restaurant, area and price, not a written answer, so the calling agent decides what to say. My [guest reply assistant for holiday rentals](https://github.com/tsouk88/short-stay-guest-helper) uses it for food questions.
+`menu_mcp.py` exposes the menus over streamable HTTP, as three MCP tools. My [guest reply assistant for holiday rentals](https://github.com/tsouk88/short-stay-guest-helper) uses them.
+
+- `search_menus(question, area, type)`, read-only: returns dishes with restaurant, area and price, not a written answer, so the calling agent decides what to say. The question is embedded once, not once per restaurant.
+- `list_restaurants(area)`, read-only: the restaurants that have a menu, and whether it is only a part of it.
+- `add_dishes(restaurant, area, type, dishes)`, **writes**: adds dishes to a restaurant, or creates it, marked as partial. A dish that is already there only gets the new price. Names with no Greek letters are translated in one call, so a search in Greek can find them.
+
+**There is no login on the MCP server, and one of its tools writes.** The JWT login protects only the FastAPI app. Keep the server on localhost or on a private Docker network.
 
 - The restaurant's name, area and type are filled in when the menu is uploaded, and stored in the metadata of its collection. The tool filters by them before it searches. A collection without them is skipped.
 - `Dockerfile.mcp` builds an image with only the MCP server, without the FastAPI app.
@@ -57,12 +63,12 @@ main.py              FastAPI app, routes, rate limiting
 agent.py             LangGraph fan-out RAG pipeline
 auth.py              JWT authentication
 rag.py               PDF/HTML ingestion + ChromaDB indexing
-menu_mcp.py          MCP server with the search_menus tool
+menu_mcp.py          MCP server: search menus, list restaurants, add dishes
 Dockerfile.mcp       image for the MCP server only
 restaurant-rag/       Next.js frontend
 data/                Raw menu files (PDF/HTML) — not committed
 uploads/             User-uploaded menus — not committed
-chroma_db/           Vector store — not committed, regenerated from data/
+chroma_db/           Vector store — not committed. Dishes added over MCP are not in data/, so keep a backup
 ```
 
 ## Running locally
@@ -82,6 +88,8 @@ npm run dev
 # MCP server, on http://127.0.0.1:8100/mcp
 python menu_mcp.py
 ```
+
+Do not run two copies of the MCP server on the same `chroma_db` folder, for example one in Docker and one outside.
 
 Requires a `.env` file (not committed) with `GEMINI_KEY`, `SECRET_KEY`, `ADMIN_USERNAME` and `ADMIN_PASSWORD`. PDF menus also need [Poppler](https://poppler.freedesktop.org/): set `POPPLER_PATH` in `rag.py` to its `bin` folder.
 
