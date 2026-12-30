@@ -57,7 +57,7 @@ structured_llm = llm.with_structured_output(MenuResponse)
 
 @app.post("/ask")
 @limiter.limit("10/minute") 
-async def handle_message(request: Request ,body:Question):
+def handle_message(request: Request ,body:Question):
     last_context = body.history[-1]["content"] if body.history else ""
     search_query = f"{last_context} {body.question}"
     results_vectorstore = Chroma(
