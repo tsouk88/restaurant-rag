@@ -43,13 +43,14 @@ def search_menus (question: str, area: str | None = None, type: str | None = Non
     """
     menus=pick_menus(area , type)
     picked=[]
+    question_vector= embedding_model.embed_query(question)
     for m in menus:
         results_vectorstore = Chroma(
             collection_name=m.name,
             persist_directory="./chroma_db",
             embedding_function=embedding_model
             )
-        results = results_vectorstore.similarity_search_with_score(question, k=8)
+        results = results_vectorstore.similarity_search_by_vector_with_relevance_scores(question_vector, k=8)
         for r,s in results:
             dish=(r.metadata.get("original") or r.page_content).split(" - ", 1)[1]
             d={"restaurant":m.metadata["name"] ,"category": r.metadata["category"] , "dish":dish , "price":r.metadata.get("price") , "area":  m.metadata["area"] , "score": s}
